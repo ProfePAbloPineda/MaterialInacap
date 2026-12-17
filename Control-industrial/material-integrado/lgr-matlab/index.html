@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía de Ejercicios: Análisis del Lugar Geométrico de las Raíces (LGR) en MATLAB</title>
+    
+    <!-- MathJax para ecuaciones matemáticas -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.2em;
+            font-weight: 300;
+        }
+
+        .objectives {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            border-left: 5px solid #667eea;
+        }
+
+        .objectives h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .objectives ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .objectives li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        .objectives li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        h4 {
+            color: #764ba2;
+            font-size: 1.2em;
+            margin: 20px 0 10px 0;
+        }
+
+        .tf-box {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            font-size: 1.3em;
+            border: 2px solid #667eea;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .code-placeholder {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 40px;
+            margin: 20px 0;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 3px dashed rgba(255,255,255,0.5);
+        }
+
+        .code-placeholder-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .code-placeholder h4 {
+            color: white;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        .code-placeholder p {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+
+        .code-placeholder-note {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            color: white;
+            font-size: 0.95em;
+        }
+
+        .exercise-card {
+            background: linear-gradient(135deg, #fff 0%, #f7fafc 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 25px 0;
+            border: 2px solid #e2e8f0;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .exercise-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .exercise-card h3 {
+            color: #667eea;
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .badge {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+
+        .badge-solved {
+            background: #48bb78;
+        }
+
+        .badge-proposed {
+            background: #ed8936;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 500;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        tr:hover {
+            background: #f7fafc;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #ffeaa7 0%, #ffeaa7 100%);
+            background-repeat: no-repeat;
+            background-size: 100% 40%;
+            background-position: 0 88%;
+            padding: 0 5px;
+            font-weight: 500;
+        }
+
+        .note {
+            background: #e6fffa;
+            border-left: 5px solid #38b2ac;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .warning {
+            background: #fffaf0;
+            border-left: 5px solid #ed8936;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        ul, ol {
+            margin-left: 20px;
+            margin-bottom: 20px;
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+
+        .equation-center {
+            text-align: center;
+            margin: 25px 0;
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 10px;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            padding: 30px;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .section {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Guía de Ejercicios: Análisis del LGR en MATLAB</h1>
+            <p class="subtitle">Lugar Geométrico de las Raíces para Funciones de Transferencia de Primer y Segundo Orden</p>
+        </header>
+
+        <section class="objectives">
+            <h2>🎯 Objetivos de Aprendizaje</h2>
+            <ul>
+                <li>Comprender el concepto del Lugar Geométrico de las Raíces (LGR) y su importancia en el análisis de sistemas de control.</li>
+                <li>Aprender a utilizar las herramientas de MATLAB para graficar y analizar el LGR de funciones de transferencia.</li>
+                <li>Determinar la ganancia óptima <span class="highlight">K</span> mediante el análisis del LGR para mejorar la respuesta del sistema en lazo cerrado.</li>
+                <li>Relacionar la ubicación de los polos en el plano complejo con las especificaciones de desempeño temporal (sobrepaso, tiempo de establecimiento, amortiguamiento).</li>
+                <li>Aplicar criterios de diseño basados en el LGR para sistemas de primer y segundo orden.</li>
+            </ul>
+        </section>
+
+        <section class="section">
+            <h2>📚 Marco Teórico</h2>
+            
+            <h3>1.1 El Lugar Geométrico de las Raíces (LGR)</h3>
+            <p>El <strong>Lugar Geométrico de las Raíces</strong> (Root Locus) es un método gráfico utilizado en la teoría de control para analizar cómo cambian los polos de lazo cerrado de un sistema a medida que se varía un parámetro, generalmente la ganancia proporcional <span class="highlight">K</span>, desde cero hasta infinito.</p>
+            
+            <div class="equation-center">
+                La ecuación característica de un sistema en lazo cerrado con realimentación unitaria es:
+                <br><br>
+                $$1 + K \cdot G(s)H(s) = 0$$
+            </div>
+
+            <p>Donde:</p>
+            <ul>
+                <li><strong>G(s)</strong>: Función de transferencia de la planta</li>
+                <li><strong>H(s)</strong>: Función de transferencia del sensor (a menudo H(s) = 1)</li>
+                <li><strong>K</strong>: Ganancia del controlador</li>
+            </ul>
+
+            <p>El LGR traza las trayectorias de las raíces de esta ecuación en el plano complejo <em>s</em>. La ubicación de estos polos determina la <strong>estabilidad</strong> y la <strong>respuesta transitoria</strong> del sistema.</p>
+
+            <h3>1.2 Relación con la Respuesta Temporal</h3>
+            <p>Para sistemas de segundo orden dominantes, la ubicación de los polos complejos conjugados <span class="highlight">s = -σ ± jω<sub>d</sub></span> está relacionada con los parámetros de desempeño:</p>
+
+            <div class="tf-box">
+                <strong>Frecuencia Natural (ω<sub>n</sub>):</strong> Distancia del origen al polo<br>
+                $$\omega_n = \sqrt{\sigma^2 + \omega_d^2}$$
+            </div>
+
+            <div class="tf-box">
+                <strong>Coeficiente de Amortiguamiento (ζ):</strong> Coseno del ángulo del polo respecto al eje real negativo<br>
+                $$\zeta = \cos(\theta) = \frac{\sigma}{\omega_n}$$
+            </div>
+
+            <div class="tf-box">
+                <strong>Sobrepaso (%OS):</strong> Depende directamente de ζ<br>
+                $$\%OS = e^{-\frac{\zeta\pi}{\sqrt{1-\zeta^2}}} \times 100\%$$
+            </div>
+
+            <h3>1.3 Comandos Esenciales en MATLAB</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Comando</th>
+                        <th>Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>tf(num, den)</code></td>
+                        <td>Crea la función de transferencia definiendo numerador y denominador</td>
+                    </tr>
+                    <tr>
+                        <td><code>rlocus(sys)</code></td>
+                        <td>Grafica el Lugar Geométrico de las Raíces del sistema <code>sys</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>rlocfind(sys)</code></td>
+                        <td>Permite seleccionar un punto en el LGR interactivamente para obtener la ganancia K y los polos</td>
+                    </tr>
+                    <tr>
+                        <td><code>feedback(sys, K)</code></td>
+                        <td>Calcula la función de transferencia de lazo cerrado (realimentación unitaria negativa)</td>
+                    </tr>
+                    <tr>
+                        <td><code>step(sys_cl)</code></td>
+                        <td>Grafica la respuesta al escalón del sistema en lazo cerrado <code>sys_cl</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>stepinfo(sys_cl)</code></td>
+                        <td>Obtiene datos numéricos de la respuesta (sobrepaso, tiempo de subida, etc.)</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="note">
+                <strong>💡 Nota:</strong> El objetivo de esta guía es encontrar el valor de <strong>K</strong> que ubique los polos de lazo cerrado en una región del plano <em>s</em> que satisfaga especificaciones de diseño (ej. amortiguamiento ζ = 0.707 para una respuesta óptima, o límite de estabilidad).
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>✨ Ejercicio Desarrollado</h2>
+            
+            <div class="exercise-card">
+                <h3><span class="badge badge-solved">Resuelto</span> Análisis de Sistema de Posición</h3>
+                
+                <h4>Enunciado:</h4>
+                <p>Dado un sistema de control de posición con realimentación unitaria y función de transferencia de planta:</p>
+                
+                <div class="tf-box">
+                    $$G(s) = \frac{1}{s(s + 4)}$$
+                </div>
+
+                <ol>
+                    <li>Dibuje el LGR del sistema</li>
+                    <li>Determine la ganancia <strong>K</strong> tal que el sistema en lazo cerrado tenga un coeficiente de amortiguamiento <strong>ζ ≈ 0.707</strong> (respuesta críticamente amortiguada/óptima)</li>
+                    <li>Grafique la respuesta al escalón unitario del sistema en lazo cerrado con la ganancia hallada</li>
+                </ol>
+
+                <h4>Solución Paso a Paso en MATLAB:</h4>
+                
+                
+		<img src="1.PNG" alt="Descripción de la imagen" width="900" height="600">
+		<img src="2.png" alt="Descripción de la imagen" width="900" height="600">
+		<img src="3.png" alt="Descripción de la imagen" width="900" height="600">
+
+
+
+                <h4>Análisis de Resultados:</h4>
+                <ul>
+                    <li>Al ejecutar <code>rlocfind</code>, el cursor se coloca en la rama del LGR que cruza la línea de <strong>ζ = 0.707</strong></li>
+                    <li>MATLAB devuelve un valor de <strong>K ≈ 8</strong></li>
+                    <li>Los polos resultantes son complejos conjugados con parte real negativa</li>
+                    <li>La respuesta al escalón muestra un sobrepaso cercano al <strong>5%</strong> y un tiempo de establecimiento rápido</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>📝 Ejercicios Propuestos</h2>
+            <p>A continuación, se presentan 4 ejercicios para que el estudiante practique el análisis y diseño. Para cada ejercicio, se debe entregar el código MATLAB, la figura del LGR con el punto seleccionado, la figura de la respuesta al escalón y un breve informe con los valores obtenidos.</p>
+
+            <div class="exercise-card">
+                <h3><span class="badge badge-proposed">Ejercicio 1</span> Sistema de Primer Orden con Integrador</h3>
+                
+                <h4>Función de Transferencia de la Planta:</h4>
+                <div class="tf-box">
+                    $$G(s) = \frac{1}{s(s + 5)}$$
+                </div>
+
+                <h4>Objetivo:</h4>
+                <ol>
+                    <li>Genere el LGR del sistema</li>
+                    <li>Encuentre la ganancia <strong>K</strong> que limite el <strong>sobrepaso (%OS) a menos del 10%</strong><br>
+                    <em>Pista: Relacione %OS con ζ usando la fórmula: <span class="highlight">%OS = e<sup>-ζπ/√(1-ζ²)</sup> × 100%</span></em></li>
+                    <li>Verifique mediante <code>stepinfo</code> que se cumple la especificación</li>
+                    <li>Calcule el tiempo de establecimiento resultante</li>
+                </ol>
+            </div>
+
+            <div class="exercise-card">
+                <h3><span class="badge badge-proposed">Ejercicio 2</span> Sistema de Segundo Orden Estable</h3>
+                
+                <h4>Función de Transferencia de la Planta:</h4>
+                <div class="tf-box">
+                    $$G(s) = \frac{1}{(s + 1)(s + 3)}$$
+                </div>
+
+                <h4>Objetivo:</h4>
+                <ol>
+                    <li>Analice el LGR. Note que los polos inician en <strong>s = -1</strong> y <strong>s = -3</strong></li>
+                    <li>Determine la ganancia <strong>K</strong> para lograr un <strong>amortiguamiento crítico (ζ = 1)</strong><br>
+                    <em>Esto ocurre cuando las ramas del LGR se encuentran en el eje real antes de volverse complejas</em></li>
+                    <li>Compare la respuesta al escalón de este sistema con la de un <strong>K</strong> que lo haga subamortiguado <strong>(ζ = 0.5)</strong></li>
+                    <li>¿Qué diferencia observa en el tiempo de respuesta entre ambos casos?</li>
+                </ol>
+            </div>
+
+            <div class="exercise-card">
+                <h3><span class="badge badge-proposed">Ejercicio 3</span> Límite de Estabilidad</h3>
+                
+                <h4>Función de Transferencia de la Planta:</h4>
+                <div class="tf-box">
+                    $$G(s) = \frac{1}{s(s^2 + 2s + 2)}$$
+                </div>
+                <p><em>Nota: Aunque el denominador es de tercer orden, analice el comportamiento dominante</em></p>
+
+                <h4>Objetivo:</h4>
+                <ol>
+                    <li>Trace el LGR del sistema</li>
+                    <li>Utilice el LGR para encontrar la <strong>ganancia crítica (K<sub>crit</sub>)</strong> donde el sistema se vuelve marginalmente estable<br>
+                    <em>Los polos cruzan el eje imaginario en este punto</em></li>
+                    <li>Seleccione una ganancia <strong>K = 0.5 · K<sub>crit</sub></strong> para garantizar estabilidad robusta</li>
+                    <li>Grafique la respuesta al escalón y determine el margen de estabilidad</li>
+                    <li>¿Qué sucede si K > K<sub>crit</sub>?</li>
+                </ol>
+            </div>
+
+            <div class="exercise-card">
+                <h3><span class="badge badge-proposed">Ejercicio 4</span> Comparativa de Diseño</h3>
+                
+                <h4>Parte A - Sistema de Primer Orden:</h4>
+                <div class="tf-box">
+                    $$G(s) = \frac{1}{s + 2}$$
+                </div>
+
+                <h4>Parte B - Sistema con Integrador:</h4>
+                <div class="tf-box">
+                    $$G_{new}(s) = \frac{1}{s(s + 2)}$$
+                </div>
+
+                <h4>Objetivo:</h4>
+                <ol>
+                    <li><strong>Parte A:</strong>
+                        <ul>
+                            <li>Analice el LGR de este sistema de primer orden en lazo abierto con realimentación unitaria y ganancia K</li>
+                            <li>¿Cómo afecta el aumento de K al tiempo de respuesta en lazo cerrado?</li>
+                            <li>Calcule la constante de tiempo de lazo cerrado <strong>τ<sub>cl</sub></strong> en función de K</li>
+                        </ul>
+                    </li>
+                    <li><strong>Parte B:</strong>
+                        <ul>
+                            <li>Compare el LGR de la Parte A con la Parte B</li>
+                            <li>Determine el valor de K que produce ζ = 0.707</li>
+                        </ul>
+                    </li>
+                    <li><strong>Conclusión:</strong>
+                        <ul>
+                            <li>¿Qué riesgo introduce añadir un integrador respecto a la estabilidad al aumentar K?</li>
+                            <li>¿Cuál sistema es más fácil de controlar? Justifique su respuesta</li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>📋 Instrucciones de Entrega</h2>
+            
+            <div class="warning">
+                <strong>⚠️ Requisitos del Informe:</strong>
+            </div>
+
+            <ol>
+                <li><strong>Formato:</strong> Documento PDF que incluya:
+                    <ul>
+                        <li>Capturas de pantalla de las figuras de MATLAB</li>
+                        <li>Códigos utilizados (como imágenes o texto formateado)</li>
+                        <li>Tablas con los resultados numéricos obtenidos</li>
+                    </ul>
+                </li>
+                
+                <li><strong>Código:</strong> Los scripts deben estar:
+                    <ul>
+                        <li>Completamente comentados explicando qué hace cada bloque</li>
+                        <li>Organizados en secciones claras</li>
+                        <li>Libres de errores de sintaxis</li>
+                    </ul>
+                </li>
+                
+                <li><strong>Análisis:</strong> No solo entregue números. Debe:
+                    <ul>
+                        <li>Explicar <strong>por qué</strong> eligió ese punto en el LGR</li>
+                        <li>Describir cómo se refleja la selección en la gráfica de <code>step</code></li>
+                        <li>Comparar resultados teóricos vs. simulados</li>
+                        <li>Discutir las limitaciones encontradas</li>
+                    </ul>
+                </li>
+                
+                <li><strong>Herramienta:</strong> 
+                    <ul>
+                        <li>Asegúrese de tener instalado el <strong>Control System Toolbox</strong> en MATLAB</li>
+                        <li>Versión recomendada: MATLAB R2020a o superior</li>
+                    </ul>
+                </li>
+            </ol>
+
+            <div class="note">
+                <strong>💡 Consejo:</strong> Utilice el comando <code>sgrid</code> en MATLAB para superponer líneas de amortiguamiento constante y frecuencia natural en el LGR. Esto facilitará la selección del punto de diseño.
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>📚 Referencias Bibliográficas</h2>
+            <ol>
+                <li>Ogata, K. (2010). <em>Ingeniería de Control Moderna</em>. 5ta edición. Pearson Educación.</li>
+                <li>Dorf, R. C. & Bishop, R. H. (2011). <em>Modern Control Systems</em>. 12th edition. Prentice Hall.</li>
+                <li>MathWorks. (2024). <em>Control System Toolbox Documentation</em>. Disponible en: https://www.mathworks.com/help/control/</li>
+                <li>Nise, N. S. (2015). <em>Control Systems Engineering</em>. 7th edition. Wiley.</li>
+            </ol>
+        </section>
+
+        <footer>
+            <p>Guía de Ejercicios - Análisis del Lugar Geométrico de las Raíces en MATLAB</p>
+            <p>© 2024 - Departamento de Ingeniería de Control y Automatización</p>
+        </footer>
+    </div>
+</body>
+</html>
